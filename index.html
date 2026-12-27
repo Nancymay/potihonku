@@ -23,6 +23,9 @@ nav button{flex:1;flex-direction:column;font-size:11px;gap:3px;min-height:54px}.
 .title{margin:12px 3px 20px}.tabs{gap:4px;margin-bottom:14px;flex-wrap:wrap}.tabs button{padding:0 12px}.empty{padding:19px 0 6px;color:var(--muted);font-size:14px}.bar{height:7px;background:var(--bg);border-radius:20px;overflow:hidden;margin:12px 0}.bar div{background:var(--gold);height:100%}.month{min-height:172px}.month.current{outline:1.5px solid}.month textarea{padding:8px 0;background:none;resize:vertical;font-size:15px}.big{font-size:44px}
 dialog{border:none;border-radius:26px;padding:22px;width:min(94%,480px);max-height:88dvh;color:inherit}dialog::backdrop{background:#24221c55}label{display:block;font-size:13px;margin:14px 0}input,textarea,select{display:block;width:100%;border-radius:14px;padding:12px;background:var(--bg);font-size:16px;margin-top:5px}textarea{min-height:70px}p{margin:10px 0}.link{text-decoration:underline;text-underline-offset:4px;padding:9px 0}.add{color:var(--muted);padding:14px 0 0;display:flex;align-items:center;gap:6px}aside{display:none}
 @media(min-width:861px){body{padding-left:224px}aside{display:block;position:fixed;inset:0 auto 0 0;width:224px;background:#eae8e3;padding:35px 20px}nav{inset:110px auto auto 15px;width:194px;display:grid;grid-template-columns:1fr;background:none;border:0;box-shadow:none;padding:0}nav button{flex-direction:row;justify-content:start;padding:0 18px;font-size:15px;gap:12px;min-height:48px}nav .active{background:white}header .brand{display:none}header:before{content:'личный планер   /   2027';color:var(--muted)}main{padding:26px 34px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.year{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:32px}.hero h1{margin:24px 0 45px}.sun{max-width:220px;right:4%;top:10%}.week{max-width:540px;margin:15px auto}.card{padding:24px}.title h1{font-size:45px}}
+[hidden]{display:none!important}.memory{width:100%;text-align:left;overflow-wrap:anywhere}.memory h2{margin-top:7px}.paper{display:block;max-width:275px;margin:18px auto;filter:drop-shadow(0 3px 5px #31240926);transform:rotate(-2deg)}
+.stamp{display:block;padding:15px;background:#fffcf1;--edge:radial-gradient(circle at 50% 0,transparent 3.2px,#000 3.7px);--cuts:var(--edge) top/13px 100% round no-repeat,radial-gradient(circle at 50% 100%,transparent 3.2px,#000 3.7px) bottom/13px 100% round no-repeat,radial-gradient(circle at 0 50%,transparent 3.2px,#000 3.7px) left/100% 13px no-repeat round,radial-gradient(circle at 100% 50%,transparent 3.2px,#000 3.7px) right/100% 13px no-repeat round;-webkit-mask:var(--cuts);-webkit-mask-composite:source-in;mask:var(--cuts);mask-composite:intersect}
+.stamp img{display:block;width:100%;max-height:340px;object-fit:contain}.caption{display:block;text-align:center;font:italic 15px/1.3 Georgia,serif;overflow-wrap:anywhere;margin-top:9px}.caption:empty{display:none}#preview .paper{max-width:165px}#pick{background:var(--sun)}#drop{font-size:13px}dialog input[type=date]{max-width:100%;appearance:none}
 </style>
 <aside></aside><nav></nav><main><header></header><div id="view"></div></main><dialog></dialog><input hidden type=file id="file" accept=".json" style="display:none">
 <script>
@@ -35,7 +38,12 @@ const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.ge
 let page=0,day=today(),mode=0,raw=localStorage.getItem(key),db=JSON.parse(raw)||{version:1,name:'',items:[],focus:{}}
 function save(){
  if(localStorage.getItem(key)!==raw){alert('Записи изменились в другой вкладке. Обнови страницу.');location.reload();return}
- try{let next=JSON.stringify(db);localStorage.setItem(key,next);raw=next}catch{alert('Не удалось сохранить. Сделай копию в разделе «ещё».')}
+ try{
+  const next=JSON.stringify(db),old=raw?JSON.parse(raw).items:[]
+  localStorage.setItem(key,next);raw=next
+  const keep=new Set(db.items.map(x=>x.photoId))
+  for(const x of old)if(x.photoId&&!keep.has(x.photoId))photoStore('delete',x.photoId).catch(()=>{})
+ }catch{alert('Не удалось сохранить. Сделай копию в разделе «ещё».')}
  render()
 }
 const btn=(text,action,cl='',label='')=>'<button type="button" class="'+cl+'" onclick="'+action+'" aria-label="'+esc(label||text.replace(/<[^>]*>/g,''))+'">'+text+'</button>'
@@ -47,6 +55,7 @@ function render(){
  $('header').innerHTML=brand+'<div class="flex">'+(db.items.length?'':btn('импорт','more()','pill','Импорт и копии'))+btn(icon(5),'choose()','circle dark','Добавить')+'</div>'
  $('nav').innerHTML=pages.map((p,i)=>btn(icon(i)+p,'go('+i+')',page===i?'active':'',p)).join('')
  view.innerHTML=[home,year,goals,tasks,life][page]()
+ if(page===4)showPhotos(view)
 }
 function heading(t,action=''){return '<div class="flex spread"><h2>'+esc(t)+'</h2>'+action+'</div>'}
 function title(t,type){return '<div class="title flex spread"><h1>'+t+'</h1>'+plus(type)+'</div>'}
@@ -94,13 +103,97 @@ function lifeFields(x){
  const score=ratingOf(x)
  const options=Array.from({length:11},(_,n)=>'<option value="'+n+'"'+(String(n)===score?' selected':'')+'>'+n+'</option>').join('')
  return '<label>Оценка дня<select name="rating"><option value="">Без оценки</option>'+options+'</select></label>'+
- field('Название воспоминания (необязательно)','title',memoryOf(x),'text','maxlength="180"')
+ field('Название воспоминания (необязательно)','title',memoryOf(x),'text','maxlength="180"')+
+ '<div id="preview"></div><input hidden type="file" id="picture" accept="image/*"><div class="flex spread"><button type="button" class="pill" id="pick"></button><button type="button" id="drop">убрать фото</button></div>'+field('Подпись под фото','caption',x.caption,'text','maxlength="100"')
 }
-function life(){return title('жизнь','life')+'<div class="grid">'+(items('life').sort(sort).reverse().map(x=>card(editBtn(x,'<small>'+fmt(x.date,{day:'numeric',month:'long',year:'numeric'})+'</small><h2>'+lifeTitle(x)+'</h2><p>'+esc(x.note)+'</p>'))).join('')||card('Сохрани оценку дня или воспоминание.'))+'</div>'}
+function photoStore(method,id,value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('potihonku-photos',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('photos')
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>{
+   const conn=req.result,tx=conn.transaction('photos',method==='get'?'readonly':'readwrite'),photos=tx.objectStore('photos')
+   const op=method==='put'?photos.put(value,id):photos[method](id)
+   tx.oncomplete=()=>{conn.close();resolve(op.result)}
+   tx.onabort=()=>{conn.close();reject(tx.error)}
+  }
+ })
+}
+async function resizePhoto(file){
+ const url=URL.createObjectURL(file)
+ try{
+  const img=new Image();img.src=url;await img.decode()
+  const c=document.createElement('canvas'),s=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight))
+  c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s))
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height)
+  const data=c.toDataURL('image/jpeg',.84)
+  if(!data.startsWith('data:image/jpeg;base64,'))throw Error()
+  return data
+ }finally{URL.revokeObjectURL(url)}
+}
+function stamp(x){
+ return '<span class="paper"><span class="stamp"><img alt="Фото воспоминания" data-photo="'+esc(x.photoId)+'"><span class="caption">'+esc(x.caption)+'</span></span></span>'
+}
+function showPhotos(root){
+ for(const img of root.querySelectorAll('img[data-photo]')){
+  photoStore('get',img.dataset.photo).then(data=>{
+   if(data)img.src=data
+   else img.alt='Фото недоступно'
+  }).catch(()=>img.alt='Не удалось открыть фото')
+ }
+}
+function life(){
+ return title('жизнь','life')+'<div class="grid">'+(items('life').sort(sort).reverse().map(x=>{
+  const heading=lifeTitle(x)
+  const content='<small>'+fmt(x.date,{day:'numeric',month:'long',year:'numeric'})+'</small>'+(heading?'<h2>'+heading+'</h2>':'')+(x.photoId?stamp(x):'')+(x.note?'<p>'+esc(x.note)+'</p>':'')
+  return card(btn(content,"edit('life','"+x.id+"')",'memory',memoryOf(x)||x.caption||'Запись за '+fmt(x.date)))
+ }).join('')||card('Сохрани оценку дня или воспоминание с фото.'))+'</div>'
+}
+function setupPhoto(x){
+ const form=$('form'),file=$('#picture'),preview=$('#preview'),pick=$('#pick'),drop=$('#drop'),caption=form.elements.caption,submit=form.querySelector('button.dark')
+ let photoId=x.photoId||'',data=''
+ function refresh(){
+  const has=!!(photoId||data)
+  preview.innerHTML=has?stamp({photoId,caption:caption.value}):''
+  if(data)preview.querySelector('img').src=data
+  else if(photoId)showPhotos(preview)
+  pick.textContent=has?'заменить фото':'＋ добавить фото-марку'
+  drop.hidden=!has;caption.parentElement.hidden=!has
+ }
+ pick.onclick=()=>file.click()
+ drop.onclick=()=>{photoId='';data='';caption.value='';refresh()}
+ caption.oninput=()=>{let el=preview.querySelector('.caption');if(el)el.textContent=caption.value}
+ file.onchange=async()=>{
+  if(!file.files.length)return
+  submit.disabled=pick.disabled=drop.disabled=true;pick.textContent='обработка…'
+  try{data=await resizePhoto(file.files[0]);photoId=''}
+  catch{alert('Не получилось открыть фото. Попробуй JPEG или PNG.')}
+  finally{file.value='';submit.disabled=pick.disabled=drop.disabled=false;refresh()}
+ }
+ refresh()
+ return async f=>{
+  if(!f.title.trim()&&f.rating===''&&!photoId&&!data){alert('Выбери оценку, добавь фото или напиши название.');return false}
+  if(data){photoId=crypto.randomUUID();await photoStore('put',photoId,data)}
+  f.photoId=photoId
+  return true
+ }
+}
 function openBox(t,html){box.innerHTML=heading(t,btn(icon(6),'box.close()','circle','Закрыть'))+html;if(!box.open)box.showModal()}
-function modal(t,fields,commit,id){
+function modal(t,fields,commit,id,photoEntry){
  openBox(t,'<form>'+fields+'<div class="flex spread">'+(id?btn('удалить',"removeItem('"+id+"')",'link'):'<span></span>')+'<button class="pill dark">сохранить</button></div></form>')
- $('form').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));if(commit(f)===false)return;box.close();save()}
+ const form=$('form'),prepare=photoEntry?setupPhoto(photoEntry):null
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  const f=Object.fromEntries(new FormData(form)),submit=form.querySelector('button.dark')
+  if(submit.disabled)return
+  submit.disabled=true
+  try{
+   if(prepare&&!await prepare(f))return
+   if(!box.open||!form.isConnected||commit(f)===false)return
+   box.close();save()
+  }catch{alert('Не удалось сохранить фото. Проверь свободное место на устройстве.')}
+  finally{submit.disabled=false}
+ }
 }
 function removeItem(id){if(confirm('Удалить запись?')){db.items=db.items.filter(x=>x.id!==id);box.close();save()}}
 function field(t,k,v='',type='text',extra=''){return '<label>'+t+(type==='area'?'<textarea name="'+k+'">'+esc(v)+'</textarea>':'<input type="'+type+'" name="'+k+'" value="'+esc(v)+'" '+extra+'>')+'</label>'}
@@ -110,22 +203,39 @@ function edit(type,id='',d=''){
  (event?field('Дата окончания','end',x.end,'date')+'<label>Событие<select name="kind">'+['other','birthday','trip'].map((v,i)=>'<option value="'+v+'" '+(v===x.kind?'selected':'')+'>'+['Другое','День рождения','Поездка'][i]+'</option>').join('')+'</select></label>':'')+field(goal?'Зачем мне это':'Заметка','note',x.note,'area')+
  (task||goal?field('Шаги, каждый с новой строки','lines',x.steps.map(s=>s.title).join('\n'),'area'):'')
  modal(id?'изменить':'добавить '+names[type],html,f=>{
- if(life&&!f.title.trim()&&f.rating===''){alert('Выбери оценку или напиши название воспоминания.');return false}
  if(!life&&!f.title.trim()||f.end&&f.end<f.date){alert('Проверь название и даты');return false}
  let prev=[...x.steps];x.steps=(f.lines||'').split('\n').map(l=>l.trim()).filter(Boolean).map(title=>{let i=prev.findIndex(s=>s.title===title);return i<0?{title,done:false}:prev.splice(i,1)[0]})
  if(x.steps.length)x.done=x.steps.every(s=>s.done)
  delete f.lines;Object.assign(x,f);if(!id){x.id=crypto.randomUUID();db.items.push(x)}
- },id)
+ },id,life?x:null)
 }
 function choose(){openBox('добавить',Object.keys(names).map(k=>btn(names[k],"edit('"+k+"','','"+(k==='goal'?'':day)+"')",'row')).join(''))}
 function more(){openBox('ещё',btn('жизнь · дневник и воспоминания',"box.close();page=4;render();scrollTo(0,0)",'row')+btn('имя в приветствии','renameUser()','row')+btn('сохранить копию','backup()','row')+btn('импорт из файла',"document.getElementById('file').click()",'row')+'<p class="hint">Записи хранятся в этом браузере. Перед очисткой данных или сменой устройства сохрани копию. Файл содержит личные записи в открытом виде.</p>')}
 function renameUser(){modal('приветствие',field('Имя','name',db.name),f=>db.name=f.name)}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='potihonku-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+async function backup(){
+ const copy=JSON.parse(JSON.stringify(db))
+ try{
+  for(const x of copy.items)if(x.photoId){
+   x.photo=await photoStore('get',x.photoId)
+   if(!x.photo)throw Error()
+   delete x.photoId
+  }
+ }catch{alert('Не удалось прочитать все фото. Копия не создана.');return}
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(copy)],{type:'application/json'}));a.download='potihonku-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('#file').onchange=async e=>{
  try{
  let b=JSON.parse(await e.target.files[0].text())
  if(b.version!==1||typeof b.name!=='string'||!b.focus||!Array.isArray(b.items)||!b.items.every(x=>typeof x.id==='string'&&/^[a-zA-Z0-9-]+$/.test(x.id)&&Object.hasOwn(names,x.type)&&typeof x.title==='string'&&Array.isArray(x.steps)&&x.steps.every(s=>typeof s.title==='string')&&(!x.kind||['other','birthday','trip'].includes(x.kind))&&(!x.date?['task','goal'].includes(x.type):/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&iso(date(x.date))===x.date)&&(!x.end||iso(date(x.end))===x.end)))throw Error()
  if(!confirm('Загрузить записей: '+b.items.length+'? '+(db.items.length||db.name||Object.keys(db.focus).length?'Текущие данные будут заменены. Сначала сохрани копию.':'')))return
+ for(const x of b.items){
+  delete x.photoId
+  if(x.photo){
+   if(x.type!=='life'||typeof x.photo!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(x.photo))throw Error()
+   x.photoId=crypto.randomUUID()
+   await photoStore('put',x.photoId,x.photo)
+   delete x.photo
+  }
+ }
  db=b;box.close();save()
  }catch{alert('Файл не подходит. Выбери копию «потихоньку».')}finally{e.target.value=''}
 }
