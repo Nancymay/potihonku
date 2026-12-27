@@ -1,0 +1,118 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f6f5f1"><title>потихоньку</title>
+<style>
+@font-face{font-family:Ricks;src:local("TT Ricks Trial Variable"),local("TT Ricks Trial Regular")}
+*{box-sizing:border-box} :root{--ink:#21211e;--muted:#706f68;--bg:#f6f5f1;--sun:#fff0b5;--gold:#ffe27a;--blue:#d9e7f7;--line:#efeee9;--serif:Ricks,"Times New Roman",serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;min-width:0}button{cursor:pointer;padding:0;touch-action:manipulation}button:active{opacity:.6}:focus-visible{outline:2px solid}
+h1,h2,.brand,.big{font:normal 32px/1.04 var(--serif);letter-spacing:-.035em;margin:0}h2{font-size:26px}small,.hint{color:var(--muted);font-size:13px}small{display:block;margin-top:3px}
+main{max-width:1180px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom))}
+.flex,header,.row,nav,.week,.tabs{display:flex;align-items:center;gap:10px}header,.spread,.week{justify-content:space-between}header{margin:0 4px 19px}.brand{font-size:27px}.brand svg{width:30px;height:30px}
+svg{width:21px;height:21px;vertical-align:middle;flex-shrink:0}.circle,.pill,nav button,.tabs button{border-radius:40px;display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:42px}
+.circle{width:42px;flex-shrink:0;background:white}.pill,.tabs button{padding:0 16px;background:white;font-size:14px}.dark,.tabs .active{background:var(--ink);color:white}
+nav{position:fixed;bottom:calc(9px + env(safe-area-inset-bottom));left:10px;right:10px;background:white;border:1px solid #e8e7e1;border-radius:38px;padding:6px;z-index:2;gap:2px;box-shadow:0 5px 25px #3433220c}
+nav button{flex:1;flex-direction:column;font-size:11px;gap:3px;min-height:54px}.active{background:var(--sun)}
+.card,.hero{background:white;border-radius:23px;padding:18px;min-width:0;overflow-wrap:anywhere}
+.grid,.stack{display:grid;gap:12px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.hero{background:radial-gradient(ellipse at 2% 125%,var(--blue),transparent 60%),radial-gradient(ellipse at 100% 0%,var(--gold),transparent 63%),#fff3c9;padding:21px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(35px,8vw,52px);max-width:78%;margin:16px 0 26px}.hero .focus{display:block;text-align:left;max-width:85%;overflow-wrap:anywhere}.hero small{color:#585544;margin-bottom:4px}
+.sun{position:absolute;width:31%;height:auto;right:-2%;top:23%;pointer-events:none}
+.week{margin:12px 0;gap:3px}.week button{border-radius:24px;padding:9px 0;flex:1;font-size:17px}.week small{margin:0 0 5px;font-size:12px}.week .dark small{color:#fff}.week i{display:block;width:4px;height:4px;margin:5px auto 0;border-radius:50%}
+.row{width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line);min-height:52px}.row:last-child{border:0;padding-bottom:3px}.grow{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.check{width:24px;height:24px;border:1px solid #cdccc6;border-radius:50%;flex:none}.done{background:var(--sun);border-color:transparent}.done+.grow{text-decoration:line-through;color:var(--muted)}
+.date{width:49px;flex:none;border-radius:14px;text-align:center;padding:5px 0;background:var(--bg);font:22px var(--serif)}.date small{font:11px Arial;margin:0;color:inherit}.birthday{background:var(--sun)}.trip{background:var(--blue)}
+.title{margin:12px 3px 20px}.tabs{gap:4px;margin-bottom:14px;flex-wrap:wrap}.tabs button{padding:0 12px}.empty{padding:19px 0 6px;color:var(--muted);font-size:14px}.bar{height:7px;background:var(--bg);border-radius:20px;overflow:hidden;margin:12px 0}.bar div{background:var(--gold);height:100%}.month{min-height:172px}.month.current{outline:1.5px solid}.month textarea{padding:8px 0;background:none;resize:vertical;font-size:15px}.big{font-size:44px}
+dialog{border:none;border-radius:26px;padding:22px;width:min(94%,480px);max-height:88dvh;color:inherit}dialog::backdrop{background:#24221c55}label{display:block;font-size:13px;margin:14px 0}input,textarea,select{display:block;width:100%;border-radius:14px;padding:12px;background:var(--bg);font-size:16px;margin-top:5px}textarea{min-height:70px}p{margin:10px 0}.link{text-decoration:underline;text-underline-offset:4px;padding:9px 0}.add{color:var(--muted);padding:14px 0 0;display:flex;align-items:center;gap:6px}aside{display:none}
+@media(min-width:861px){body{padding-left:224px}aside{display:block;position:fixed;inset:0 auto 0 0;width:224px;background:#eae8e3;padding:35px 20px}nav{inset:110px auto auto 15px;width:194px;display:grid;grid-template-columns:1fr;background:none;border:0;box-shadow:none;padding:0}nav button{flex-direction:row;justify-content:start;padding:0 18px;font-size:15px;gap:12px;min-height:48px}nav .active{background:white}header .brand{display:none}header:before{content:'личный планер   /   2027';color:var(--muted)}main{padding:26px 34px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.year{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:32px}.hero h1{margin:24px 0 45px}.sun{max-width:220px;right:4%;top:10%}.week{max-width:540px;margin:15px auto}.card{padding:24px}.title h1{font-size:45px}}
+</style>
+<aside></aside><nav></nav><main><header></header><div id="view"></div></main><dialog></dialog><input hidden type=file id="file" accept=".json" style="display:none">
+<script>
+'use strict'
+const $=s=>document.querySelector(s),box=$('dialog'),view=$('#view'),key='potihonku.v1',esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
+const paths=['M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0','M4 4h16v16H4zM4 10h16M9 10v10M8 2v4m8-4v4','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0','M3 6l2 2 4-5M3 16l2 2 4-5M12 6h9M12 16h9','M4 12h1m6 0h1m6 0h1','M12 4v16M4 12h16','M5 5l14 14M19 5 5 19','M5 12l5 5 9-10','M3 18h18M6 22h12M5 15a7 7 0 1 1 14 0M12 2v2M2 7l2 2M22 7l-2 2']
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(i===4?3:1.6)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
+const brand='<div class="brand flex">'+icon(8)+'потихоньку</div>',pages=['сегодня','год','цели','задачи','ещё'],months='январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(' ')
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date()),date=d=>new Date(d+'T12:00:00'),shift=(d,n)=>{let x=date(d);x.setDate(x.getDate()+n);return iso(x)},fmt=(d,opt={day:'numeric',month:'long'})=>date(d).toLocaleDateString('ru',opt)
+let page=0,day=today(),mode=0,raw=localStorage.getItem(key),db=JSON.parse(raw)||{version:1,name:'',items:[],focus:{}}
+function save(){
+ if(localStorage.getItem(key)!==raw){alert('Записи изменились в другой вкладке. Обнови страницу.');location.reload();return}
+ try{let next=JSON.stringify(db);localStorage.setItem(key,next);raw=next}catch{alert('Не удалось сохранить. Сделай копию в разделе «ещё».')}
+ render()
+}
+const btn=(text,action,cl='',label='')=>'<button type="button" class="'+cl+'" onclick="'+action+'" aria-label="'+esc(label||text.replace(/<[^>]*>/g,''))+'">'+text+'</button>'
+const plus=(type='task',d='')=>btn(icon(5),"edit('"+type+"','','"+d+"')",'circle','Добавить '+names[type]),names={task:'задачу',goal:'цель',event:'событие',life:'запись'}
+const items=t=>db.items.filter(x=>x.type===t),get=id=>db.items.find(x=>x.id===id),sort=(a,b)=>(a.date||'z').localeCompare(b.date||'z'),empty=t=>'<div class="empty">'+t+'</div>'
+function go(i){if(i===4)return more();page=i;day=today();render();scrollTo(0,0)}
+function render(){
+ $('aside').innerHTML=brand
+ $('header').innerHTML=brand+'<div class="flex">'+(db.items.length?'':btn('импорт','more()','pill','Импорт и копии'))+btn(icon(5),'choose()','circle dark','Добавить')+'</div>'
+ $('nav').innerHTML=pages.map((p,i)=>btn(icon(i)+p,'go('+i+')',page===i?'active':'',p)).join('')
+ view.innerHTML=[home,year,goals,tasks,life][page]()
+}
+function heading(t,action=''){return '<div class="flex spread"><h2>'+esc(t)+'</h2>'+action+'</div>'}
+function title(t,type){return '<div class="title flex spread"><h1>'+t+'</h1>'+plus(type)+'</div>'}
+const card=s=>'<section class="card">'+s+'</section>',editBtn=(x,s,c='grow')=>btn(s,"edit('"+x.type+"','"+x.id+"')",c,x.title)
+function row(x){return '<div class="row">'+btn(x.done?icon(7):'',"toggle('"+x.id+"')",'check '+(x.done?'done':''),'Отметить '+x.title)+editBtn(x,esc(x.title)+'<small>'+[x.project,x.date&&fmt(x.date),x.steps?.length?progress(x):''].filter(Boolean).map(esc).join(' · ')+'</small>')+'</div>'}
+function toggle(id,n=-1){let x=get(id);if(n<0)x.done=!x.done;else{x.steps[n].done=!x.steps[n].done;x.done=x.steps.every(s=>s.done)}save()}
+function eventRow(x){return editBtn(x,'<div class="date '+x.kind+'">'+Number(x.date.slice(-2))+'<small>'+months[+x.date.slice(5,7)-1].slice(0,3)+'</small></div><div class="grow">'+esc(x.title)+'<small>'+esc(x.end?'до '+fmt(x.end):x.note||fmt(x.date,{weekday:'long'}))+'</small></div>','row')}
+function home(){
+ let start=shift(day,-((date(day).getDay()+6)%7)),m=day.slice(0,7),ts=items('task'),events=items('event').sort(sort),chosen=ts.filter(x=>x.date===day),later=ts.filter(x=>!x.done&&x.date>day&&x.date<=shift(day,7)).sort(sort),entry=items('life').find(x=>x.date===day)
+ let rays=Array.from({length:31},(_,i)=>'<path d="M100 67V'+(i%3?30:14)+'" transform="rotate('+(i*6-90)+' 100 100)"/>').join('')
+ return '<section class="hero"><svg class="sun" viewBox="0 0 200 130" fill="none" stroke="currentColor" stroke-width="1.25">'+rays+'<path d="M11 101H189M43 109H157M77 117H123M74 100a26 26 0 0 1 52 0"/></svg>'+fmt(day,{weekday:'long',day:'numeric',month:'long'})+'<h1>'+(day===today()?'привет'+(db.name?',<br>'+esc(db.name):''):'планы на<br>'+fmt(day))+'</h1>'+btn('<small>фокус месяца</small>'+esc(db.focus[m]||'выбрать фокус')+' ↗',"focusEdit('"+m+"')",'focus')+'</section>'+
+ '<div class="week">'+Array.from({length:7},(_,i)=>{let d=shift(start,i);return btn('<small>'+fmt(d,{weekday:'short'})+'</small>'+date(d).getDate()+'<i style="background:'+(events.concat(ts).some(x=>x.date===d)?'#e5b323':'transparent')+'"></i>',"day='"+d+"';render()",day===d?'dark':d===today()?'active':'',fmt(d))}).join('')+'</div><div class="grid"><div class="stack">'+
+ card(heading(day===today()?'сегодня':fmt(day),plus('task',day))+events.filter(x=>x.date<=day&&(x.end||x.date)>=day).map(eventRow).join('')+(chosen.map(row).join('')||btn(icon(5)+'добавить задачу',"edit('task','','"+day+"')",'add')))+
+ card(heading('на 7 дней')+(later.map(row).join('')||empty('На ближайшую неделю задач нет.')))+'</div><div class="stack">'+
+ card(heading('ближайшие даты',plus('event',day))+(events.filter(x=>x.date>day).slice(0,5).map(eventRow).join('')||empty('Добавь поездку или день рождения.')))+
+ card(heading('как прошёл день?')+btn(entry?esc(entry.title)+' · '+esc(entry.note):'оценить от 0 до 10 ↗',"edit('life','"+(entry?.id||'')+"','"+day+"')",'add'))+'</div></div>'
+}
+function year(){return title('2027','event')+'<div class="grid year">'+months.map((t,i)=>{
+ let m='2027-'+String(i+1).padStart(2,'0')
+ return '<section class="card month '+(today().startsWith(m)?'current':'')+'">'+heading(t,plus('event',m+'-01'))+'<textarea aria-label="Фокус на '+t+'" placeholder="фокус месяца" onchange="db.focus[\''+m+'\']=this.value;save()">'+esc(db.focus[m])+'</textarea>'+items('event').filter(x=>x.date.startsWith(m)).sort(sort).map(eventRow).join('')+'</section>'
+}).join('')+'</div>'}
+function focusEdit(m){modal('фокус месяца','<textarea name="focus">'+esc(db.focus[m])+'</textarea>',f=>db.focus[m]=f.focus)}
+function progress(x){return x.steps.filter(s=>s.done).length+' из '+x.steps.length}
+function goals(){return title('цели на год','goal')+'<div class="grid">'+(items('goal').map(x=>{
+ let p=x.done?100:x.steps.length?Math.round(100*x.steps.filter(s=>s.done).length/x.steps.length):0
+ return card('<div class="flex spread">'+editBtn(x,'<h2>'+esc(x.title)+'</h2>')+'<span>'+p+'%</span></div><p class="hint">'+esc(x.note)+'</p><div class="bar"><div style="width:'+p+'%"></div></div>'+x.steps.map((s,i)=>'<div class="row">'+btn(s.done?icon(7):'',"toggle('"+x.id+"',"+i+")",'check '+(s.done?'done':''),s.title)+editBtn(x,esc(s.title))+'</div>').join('')+editBtn(x,'＋ добавить шаг','add')+(!x.steps.length?btn(x.done?'вернуть в работу':'отметить выполненной',"toggle('"+x.id+"')",'add'):''))
+}).join('')||card('Начни с одной цели.' ))+'</div>'}
+function tasks(){
+ let groups=new Map(),d=today()
+ for(let x of items('task').sort(sort)){
+ let g=x.done?'выполнено':mode?x.project||'без проекта':!x.date?'без даты':x.date<d?'просрочено':x.date===d?'сегодня':x.date<=shift(d,7)?'ближайшая неделя':fmt(x.date,{month:'long',year:'numeric'})
+ if(!groups.has(g))groups.set(g,[]);groups.get(g).push(x)}
+ return title('задачи','task')+'<div class="tabs">'+['по датам','по проектам'].map((t,i)=>btn(t,'mode='+i+';render()',mode===i?'active':'')).join('')+'</div><div class="grid">'+([...groups].map(([t,list])=>card(heading(t)+list.map(x=>row(x)+(x.steps||[]).map((s,i)=>btn((s.done?'✓ ':'○ ')+esc(s.title),"toggle('"+x.id+"',"+i+")",'add')).join('')).join(''))).join('')||card('Добавь первую задачу.'))+'</div>'
+}
+function life(){return title('жизнь','life')+'<div class="grid">'+(items('life').sort(sort).reverse().map(x=>card(editBtn(x,'<small>'+fmt(x.date,{day:'numeric',month:'long',year:'numeric'})+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.note)+'</p>'))).join('')||card('Сохрани оценку дня или воспоминание.'))+'</div>'}
+function openBox(t,html){box.innerHTML=heading(t,btn(icon(6),'box.close()','circle','Закрыть'))+html;if(!box.open)box.showModal()}
+function modal(t,fields,commit,id){
+ openBox(t,'<form>'+fields+'<div class="flex spread">'+(id?btn('удалить',"removeItem('"+id+"')",'link'):'<span></span>')+'<button class="pill dark">сохранить</button></div></form>')
+ $('form').onsubmit=e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));if(commit(f)===false)return;box.close();save()}
+}
+function removeItem(id){if(confirm('Удалить запись?')){db.items=db.items.filter(x=>x.id!==id);box.close();save()}}
+function field(t,k,v='',type='text',extra=''){return '<label>'+t+(type==='area'?'<textarea name="'+k+'">'+esc(v)+'</textarea>':'<input type="'+type+'" name="'+k+'" value="'+esc(v)+'" '+extra+'>')+'</label>'}
+function edit(type,id='',d=''){
+ let x=get(id)||{type,date:d,steps:[]},event=type==='event',goal=type==='goal',task=type==='task',life=type==='life'
+ let html=field(life?'Оценка 0–10 или название воспоминания':'Название','title',x.title,'text','required maxlength="180"')+(goal?'':field('Дата','date',x.date||(task?'':today()),'date',task?'':'required'))+(task?field('Проект','project',x.project):'')+
+ (event?field('Дата окончания','end',x.end,'date')+'<label>Событие<select name="kind">'+['other','birthday','trip'].map((v,i)=>'<option value="'+v+'" '+(v===x.kind?'selected':'')+'>'+['Другое','День рождения','Поездка'][i]+'</option>').join('')+'</select></label>':'')+field(goal?'Зачем мне это':'Заметка','note',x.note,'area')+
+ (task||goal?field('Шаги, каждый с новой строки','lines',x.steps.map(s=>s.title).join('\n'),'area'):'')
+ modal(id?'изменить':'добавить '+names[type],html,f=>{
+ if(!f.title.trim()||f.end&&f.end<f.date){alert('Проверь название и даты');return false}
+ let prev=[...x.steps];x.steps=(f.lines||'').split('\n').map(l=>l.trim()).filter(Boolean).map(title=>{let i=prev.findIndex(s=>s.title===title);return i<0?{title,done:false}:prev.splice(i,1)[0]})
+ if(x.steps.length)x.done=x.steps.every(s=>s.done)
+ delete f.lines;Object.assign(x,f);if(!id){x.id=crypto.randomUUID();db.items.push(x)}
+ },id)
+}
+function choose(){openBox('добавить',Object.keys(names).map(k=>btn(names[k],"edit('"+k+"','','"+(k==='goal'?'':day)+"')",'row')).join(''))}
+function more(){openBox('ещё',btn('жизнь · дневник и воспоминания',"box.close();page=4;render();scrollTo(0,0)",'row')+btn('имя в приветствии','renameUser()','row')+btn('сохранить копию','backup()','row')+btn('импорт из файла',"document.getElementById('file').click()",'row')+'<p class="hint">Записи хранятся в этом браузере. Перед очисткой данных или сменой устройства сохрани копию. Файл содержит личные записи в открытом виде.</p>')}
+function renameUser(){modal('приветствие',field('Имя','name',db.name),f=>db.name=f.name)}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='potihonku-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('#file').onchange=async e=>{
+ try{
+ let b=JSON.parse(await e.target.files[0].text())
+ if(b.version!==1||typeof b.name!=='string'||!b.focus||!Array.isArray(b.items)||!b.items.every(x=>typeof x.id==='string'&&/^[a-zA-Z0-9-]+$/.test(x.id)&&Object.hasOwn(names,x.type)&&typeof x.title==='string'&&Array.isArray(x.steps)&&x.steps.every(s=>typeof s.title==='string')&&(!x.kind||['other','birthday','trip'].includes(x.kind))&&(!x.date?['task','goal'].includes(x.type):/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&iso(date(x.date))===x.date)&&(!x.end||iso(date(x.end))===x.end)))throw Error()
+ if(!confirm('Загрузить записей: '+b.items.length+'? '+(db.items.length||db.name||Object.keys(db.focus).length?'Текущие данные будут заменены. Сначала сохрани копию.':'')))return
+ db=b;box.close();save()
+ }catch{alert('Файл не подходит. Выбери копию «потихоньку».')}finally{e.target.value=''}
+}
+window.addEventListener('storage',e=>{if(e.key===key&&!box.open)location.reload()})
+render()
+</script></html>
